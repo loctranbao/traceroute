@@ -12,15 +12,11 @@ MAX_HOP=30
 
 IP_HEADER_LENGTH = 20
 ICMP_HEADER_LENGTH = 8
-
-HOST_ADDR = "172.24.14.65"
-HOST_PORT = 5555
-
-TARGET_IP = "157.240.211.35"
-TARGET_PORT = 12345
+HOST_ADDR = IP.get_non_loopback_ip()
 
 def send_ICMP_Echo(ttl, dest_ip):
     raw_socket = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_RAW)
+    hostaddr = socket.gethostbyname_ex(socket.gethostname())[2]
     ip_header = IP.build( \
         IP_Header() \
             .set_version(4) \
@@ -53,6 +49,7 @@ def recv_ICMP_Reply(ttl):
     icmp_socket = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP)
     icmp_socket.settimeout(1)
     dest_reached = False
+
     try:
         packet = icmp_socket.recv(65535)
         ip_header = IP.parse(packet[0:IP_HEADER_LENGTH])

@@ -80,4 +80,25 @@ class IP:
                                 ip_header.id, ip_header.frag_off, ip_header.ttl, ip_header.protocol,
                                 ip_header.checksum, 
                                 ip_header.src_ip, ip_header.dest_ip)
-        return raw_ip_header        
+        return raw_ip_header
+
+    def get_non_loopback_ip():
+        """
+        Get the non-loopback IP address of the local machine.
+        """
+        try:
+            # Create a temporary socket to an external address (Google's DNS)
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(("8.8.8.8", 80))
+            ip_address = s.getsockname()[0]
+            s.close()
+            return ip_address
+        except socket.error:
+            # Fallback if no external connection is available (e.g., disconnected from network)
+            # This approach might still return the loopback address in some setups.
+            hostname = socket.gethostname()
+            ip_addresses = socket.gethostbyname_ex(hostname)[2]
+            for ip in ip_addresses:
+                if not ip.startswith("127."):
+                    return ip
+            return "127.0.0.1" # Default to loopback if all else fails       
